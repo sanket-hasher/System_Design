@@ -1,0 +1,56 @@
+# =================================================================
+# MAVEN & DOCKER WORKFLOW FOR ORDER-PROCESSING PROJECT
+# =================================================================
+
+# --- MAVEN COMMANDS (Running on your Host Machine) ---
+
+# Use Case: Clean old builds and create a new "Fat JAR" including all dependencies.
+# -DskipTests: Required because Kafka/Redis aren't reachable yet on the host.
+mvn clean package -DskipTests
+
+# Use Case: Force Maven to update dependencies if you change versions in pom.xml.
+mvn clean package -U -DskipTests
+
+
+# --- DOCKER COMPOSE COMMANDS ---
+
+# Use Case: Standard startup. Rebuilds the app image using the latest JAR in /target.
+docker compose up --build
+
+# Use Case: Run in background (Detached mode) to keep your terminal free.
+docker compose up -d --build
+
+# Use Case: View real-time logs of the Spring Boot application only.
+docker compose logs -f springboot
+
+# Use Case: Stop all services and remove containers.
+docker compose down
+
+
+# --- THE "EMERGENCY RESET" COMMAND ---
+
+# Use Case: USE THIS IF: 
+# 1. You get ClassNotFoundException or 404 errors.
+# 2. You removed Spring Security from pom.xml.
+# 3. You updated environment variables in .env.
+# This wipes the cache and forces a 100% fresh start.
+docker compose down --rmi local --volumes --remove-orphans
+
+
+# --- TROUBLESHOOTING & INSPECTION ---
+
+# Use Case: Check if your containers (redis, kafka, order-app) are running.
+docker compose ps
+
+# Use Case: Go inside the order-app to check the app.jar or env variables.
+docker exec -it order-app sh
+# Inside the container, run: printenv | sort
+
+# Use Case: Verify if the JAR is a "Fat JAR" (should be 30MB+).
+# Run this on your Windows terminal:
+dir target\*.jar
+
+
+# Kafka Visualisation
+
+docker exec -it kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server kafka:9092 --topic orders-topic --from-beginning

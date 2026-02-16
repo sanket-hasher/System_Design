@@ -1,6 +1,7 @@
 package com.design.orderprocessing.model;
 
 import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.Version;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import lombok.AllArgsConstructor;
@@ -19,4 +20,7 @@ public class Order {
     private String item;
     private int quantity;
     private String status; // CREATED, PROCESSING, COMPLETED
+
+    @Version
+    private Long version;
 }

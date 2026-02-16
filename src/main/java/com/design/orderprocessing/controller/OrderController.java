@@ -1,17 +1,10 @@
 package com.design.orderprocessing.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 import com.design.orderprocessing.model.Order;
 import com.design.orderprocessing.service.OrderService;
-import org.springframework.web.bind.annotation.RequestParam;
-
 
 @RestController
 @RequestMapping("/orders")
@@ -21,16 +14,39 @@ public class OrderController {
     private OrderService service;
 
     @PostMapping
-    public Order create(@RequestBody Order order){
-        return service.create(order);
+    public ResponseEntity<?> create(@RequestBody Order order) {
+        try {
+            return ResponseEntity.ok(service.create(order));
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body(e.getMessage());
+        }
     }
 
     @GetMapping("/status/{id}")
-    public String status(@PathVariable String id){
-        return service.status(id);
+    public ResponseEntity<String> status(@PathVariable String id) {
+        try {
+            return ResponseEntity.ok(service.status(id));
+        } catch (Exception e) {
+            return ResponseEntity.status(404).body(e.getMessage());
+        }
     }
 
-    
-    
-}
+    @PutMapping("/{id}")
+    public ResponseEntity<String> update(@PathVariable String id, @RequestBody Order order) {
+        try {
+            return ResponseEntity.ok(service.update(id, order));
+        } catch (Exception e) {
+            return ResponseEntity.status(400).body(e.getMessage());
+        }
+    }
 
+    @DeleteMapping("/{id}")
+    public ResponseEntity<String> delete(@PathVariable String id) {
+        try {
+            service.delete(id);
+            return ResponseEntity.ok("Order deleted successfully");
+        } catch (Exception e) {
+            return ResponseEntity.status(404).body(e.getMessage());
+        }
+    }
+}

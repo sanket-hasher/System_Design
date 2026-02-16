@@ -44,13 +44,7 @@ services:
         - "8080:8080"
       env_file:
         - .env
-      environment:
-        SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
-        SPRING_DATA_REDIS_HOST: redis
-        SPRING_DATA_REDIS_PORT: 6379
-        # Explicitly map it here as well for Spring's relaxed binding
-        SPRING_DATA_MONGODB_URI: ${SPRING_DATA_MONGODB_URI}
-        DATABASE_NAME: ${DATABASE_NAME}
+
 
       
       

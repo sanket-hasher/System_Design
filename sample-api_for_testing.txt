@@ -1,0 +1,60 @@
+# =================================================================
+# ORDER PROCESSING PROJECT - API TESTING SUITE
+# Host: http://localhost:8080 (Mapped via Docker Compose)
+# =================================================================
+
+# 1. CREATE NEW ORDER
+# -----------------------------------------------------------------
+# Endpoint: POST /orders
+# Use Case: Saves to MongoDB, sends to Kafka, and returns the full object.
+# No cache entry is created yet; it will be filled on the first READ call.
+
+POST http://localhost:8080/orders
+Content-Type: application/json
+
+{
+  "item": "Mechanical Keyboard",
+  "quantity": 1
+}
+
+
+# 2. VIEW ORDER STATUS (CACHED)
+# -----------------------------------------------------------------
+# Endpoint: GET /orders/status/{id}
+# Use Case: Automatically checks Redis first. If MISS, queries MongoDB 
+# and populates Redis for subsequent calls.
+
+GET http://localhost:8080/orders/status/REPLACE_WITH_ID_FROM_POST
+
+
+# 3. UPDATE ORDER
+# -----------------------------------------------------------------
+# Endpoint: PUT /orders/{id}
+# Use Case: Updates MongoDB and forces an immediate refresh of the 
+# Redis cache entry with the new status.
+
+PUT http://localhost:8080/orders/REPLACE_WITH_ID_FROM_POST
+Content-Type: application/json
+
+{
+  "item": "Mechanical Keyboard",
+  "quantity": 1,
+  "status": "PROCESSING"
+}
+
+
+# 4. DELETE ORDER
+# -----------------------------------------------------------------
+# Endpoint: DELETE /orders/{id}
+# Use Case: Removes record from MongoDB and evicts (deletes) the 
+# corresponding key from Redis.
+
+DELETE http://localhost:8080/orders/REPLACE_WITH_ID_FROM_POST
+
+
+# 5. TEST ENDPOINT (SANITY CHECK)
+# -----------------------------------------------------------------
+# Endpoint: GET /testing/hello
+# Use Case: Verify that the controller is alive and ignoring security.
+
+GET http://localhost:8080/testing/hello
